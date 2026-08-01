@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# pnpm 11: explicit build-script approvals (replaces onlyBuiltDependencies).
+# Everything with an install script must be listed here; we only approve the
+# ones we genuinely need and deny the rest (telemetry, optional native deps).
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  '@scarf/scarf': false
+  msgpackr-extract: false
+  sharp: false
+  unrs-resolver: false

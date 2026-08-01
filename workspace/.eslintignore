@@ -1,0 +1,9 @@
+# apps/web is intentionally excluded from the root lint pass for now
+# (Next.js brings its own linting story via `next lint`).
+apps/web
+
+node_modules
+dist
+.next
+.turbo
+coverage

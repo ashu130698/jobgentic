@@ -1,0 +1,38 @@
+-- =============================================================================
+-- Partitioning plan for append-heavy, time-series tables.
+--
+-- Partitioning must be applied at PROVISIONING time (before first insert) by
+-- creating partitioned parent tables, then creating the Prisma tables as
+-- partitions (or renaming strategies). This is infra-managed SQL, not part of
+-- the standard Prisma migrations, because Prisma does not manage partitions
+-- declaratively.
+--
+-- Approach per table:
+--   1. Create parent partitioned by RANGE on the timestamp column.
+--   2. Point the Prisma model at the parent (same columns/indexes).
+--   3. Create monthly partitions ahead of time (see below).
+--
+-- Manage partition creation with a cron job (pg_partman or a scheduled job)
+-- so future partitions are always created in advance.
+-- =============================================================================
+
+-- EXAMPLE (UsageLog) — full partitioning setup:
+-- CREATE TABLE "UsageLog" (
+--   "id"          uuid NOT NULL,
+--   "userId"      uuid NOT NULL,
+--   "sessionId"   uuid,
+--   "kind"        "UsageKind" NOT NULL,
+--   "quantity"    numeric(12,2) NOT NULL,
+--   "recordedAt"  timestamptz(6) NOT NULL DEFAULT now(),
+--   PRIMARY KEY ("id", "recordedAt")
+-- ) PARTITION BY RANGE ("recordedAt");
+--
+-- CREATE TABLE "UsageLog_2026_07" PARTITION OF "UsageLog"
+--   FOR VALUES FROM ('2026-07-01') TO ('2026-08-01');
+--
+-- Same strategy applies to "BillingEvent" (by "createdAt") and
+-- "AdminAuditLog" (by "createdAt").
+--
+-- NOTE: partition keys must be part of the primary key, which is why the
+-- composite PK above is needed. When enabling partitioning, update the Prisma
+-- schema accordingly (composite @id) and write a migration.
