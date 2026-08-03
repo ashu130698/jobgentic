@@ -16,6 +16,7 @@ export { prisma, withTransaction } from './client';
 export { UserRepository } from './repositories/user.repository';
 export { ProfileRepository } from './repositories/profile.repository';
 export { ResumeRepository, ResumeParseRepository, findProfileForResume } from './repositories/resume.repository';
+export { InterviewRepository } from './repositories/interview.repository';
 
 // Convenience re-exports for the most commonly used types.
 export type { User, Profile, Resume, ResumeParse, RefreshToken, EmailToken, OAuthAccount } from '@prisma/client';

@@ -150,6 +150,76 @@ enum NotificationStatus {
   FAILED
 }
 
+enum QuestionType {
+  TECHNICAL
+  BEHAVIORAL
+  EXPERIENTIAL
+  SITUATIONAL
+}
+
+// -----------------------------------------------------------------------------
+// Interview Engine
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Interview Engine
+// -----------------------------------------------------------------------------
+
+model InterviewEngineSession {
+  id               String         @id @default(uuid()) @db.Uuid
+  userId           String         @db.Uuid
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String         @db.VarChar(200)
+  status           SessionStatus  @default(DRAFT)
+  configJson       Json           @default("{}")
+  totalQuestions   Int            @default(0)
+  completedQuestions Int          @default(0)
+  overallScore     Decimal?       @db.Decimal(4, 1)
+  createdAt        DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(6)
+  deletedAt        DateTime?      @db.Timestamptz(6)
+
+  questions InterviewEngineQuestion[]
+
+  @@map("interview_sessions")
+  @@index([userId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model InterviewEngineQuestion {
+  id          String         @id @default(uuid()) @db.Uuid
+  sessionId   String         @db.Uuid
+  session     InterviewEngineSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionText String        @db.Text
+  type        QuestionType
+  difficulty  QuestionDifficulty @default(MEDIUM)
+  orderIndex  Int
+  contextJson Json?
+  createdAt   DateTime       @default(now()) @db.Timestamptz(6)
+
+  answer InterviewEngineAnswer?
+
+  @@map("interview_questions")
+  @@index([sessionId])
+  @@index([sessionId, orderIndex])
+}
+
+model InterviewEngineAnswer {
+  id                String           @id @default(uuid()) @db.Uuid
+  sessionQuestionId String           @unique @db.Uuid
+  sessionQuestion   InterviewEngineQuestion @relation(fields: [sessionQuestionId], references: [id], onDelete: Cascade)
+  answerText        String
+  score             Decimal?         @db.Decimal(4, 1)
+  dimensionsJson    Json?
+  strengthsJson     Json?
+  weaknessesJson    Json?
+  suggestionsJson   Json?
+  createdAt         DateTime         @default(now()) @db.Timestamptz(6)
+
+  @@map("interview_answers")
+}
+
 // -----------------------------------------------------------------------------
 // Identity & Access
 // -----------------------------------------------------------------------------
