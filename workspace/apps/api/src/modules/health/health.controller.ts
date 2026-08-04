@@ -16,7 +16,11 @@ export class HealthController {
   @Public()
   @ApiOperation({ summary: 'Liveness probe.' })
   liveness() {
-    return { status: 'ok', uptimeSeconds: Math.floor(process.uptime()) };
+    return {
+      status: 'ok',
+      service: 'jobgentic-api',
+      uptimeSeconds: Math.floor(process.uptime()),
+    };
   }
 
   /**
@@ -29,7 +33,11 @@ export class HealthController {
   async readiness() {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      return { status: 'ready' };
+      return {
+        status: 'ready',
+        service: 'jobgentic-api',
+        checkedAt: new Date().toISOString(),
+      };
     } catch (err) {
       this.logger.error({ err }, 'readiness check failed: database unreachable');
       throw new ServiceUnavailableException('Database unreachable.');
